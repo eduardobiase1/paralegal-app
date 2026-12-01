@@ -305,6 +305,22 @@ function SocietarioPageInner() {
   const [savingNota, setSavingNota] = useState(false)
   const [editingNotaId, setEditingNotaId] = useState<string | null>(null)
   const [editNotaText, setEditNotaText] = useState('')
+  const [notaCopiada, setNotaCopiada] = useState<string | null>(null)
+
+  // Copia o texto da anotação (para colar no Trello, e-mail...)
+  async function copiarNota(chave: string, texto: string) {
+    try {
+      await navigator.clipboard.writeText(texto)
+    } catch {
+      // navegador sem permissão para a área de transferência: usa o método antigo
+      const t = document.createElement('textarea')
+      t.value = texto; t.style.position = 'fixed'; t.style.opacity = '0'
+      document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove()
+    }
+    setNotaCopiada(chave)
+    toast.success('Anotação copiada.')
+    setTimeout(() => setNotaCopiada(c => (c === chave ? null : c)), 1800)
+  }
 
   // ── Computed ─────────────────────────────────────────────────────────────
   const empresaParamId = searchParams.get('empresa')
@@ -899,7 +915,16 @@ function SocietarioPageInner() {
                 <p className="text-xs text-slate-400 italic">Carregando...</p>
               ) : notas[p.id].length === 0 ? (
                 <p className="text-xs text-slate-400 italic text-center py-8">Nenhuma anotação ainda.</p>
-              ) : notas[p.id].map((nota: any) => (
+              ) : (<>
+              {notas[p.id].length > 1 && (
+                <div className="flex justify-end">
+                  <button onClick={() => copiarNota('todas-' + p.id, [...notas[p.id]].reverse().map((n: any) => n.texto).join('\n\n'))}
+                    className="text-xs font-semibold text-slate-600 hover:text-slate-900 border border-slate-200 bg-white rounded-lg px-3 py-1.5">
+                    {notaCopiada === 'todas-' + p.id ? 'Copiadas' : 'Copiar todas as anotações'}
+                  </button>
+                </div>
+              )}
+              {notas[p.id].map((nota: any) => (
                 <div key={nota.id} className="group flex gap-3 bg-slate-50 rounded-xl px-4 py-3 border border-slate-100">
                   <div className="flex-1 min-w-0">
                     {editingNotaId === nota.id ? (
@@ -921,6 +946,12 @@ function SocietarioPageInner() {
                       </>
                     )}
                   </div>
+                  {editingNotaId !== nota.id && (
+                    <button onClick={() => copiarNota(nota.id, nota.texto)} title="Copiar o texto desta anotação"
+                      className={`flex-shrink-0 self-start text-xs font-semibold rounded-lg px-3 py-1.5 border transition-colors ${notaCopiada === nota.id ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'}`}>
+                      {notaCopiada === nota.id ? 'Copiado' : 'Copiar'}
+                    </button>
+                  )}
                   {!isViewer && editingNotaId !== nota.id && (
                     <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-all flex-shrink-0 self-start">
                       <button onClick={() => { setEditingNotaId(nota.id); setEditNotaText(nota.texto) }} className="w-6 h-6 bg-yellow-100 hover:bg-yellow-400 text-yellow-600 hover:text-black rounded-full text-xs font-bold flex items-center justify-center transition-all" title="Editar">✎</button>
@@ -929,6 +960,7 @@ function SocietarioPageInner() {
                   )}
                 </div>
               ))}
+              </>)}
             </div>
           </div>
         )}
