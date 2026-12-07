@@ -56,9 +56,22 @@ function LoginForm() {
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
     if (error) {
-      toast.error('E-mail ou senha inválidos')
+      // Mostra o motivo real, para saber se é senha, excesso de tentativas ou conexão
+      const code = (error as any).code || ''
+      const msg = (error.message || '').toLowerCase()
+      if (code === 'invalid_credentials' || msg.includes('invalid login credentials')) {
+        toast.error('E-mail ou senha incorretos. Se o navegador preencheu sozinho, digite a senha manualmente.', { duration: 6000 })
+      } else if (code === 'email_not_confirmed' || msg.includes('not confirmed')) {
+        toast.error('Este e-mail ainda não foi confirmado. Fale com o administrador do sistema.', { duration: 6000 })
+      } else if (error.status === 429 || code.includes('rate_limit') || msg.includes('rate limit')) {
+        toast.error('Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.', { duration: 6000 })
+      } else if (msg.includes('fetch') || msg.includes('network')) {
+        toast.error('Sem conexão com o servidor. Verifique a internet e tente de novo.', { duration: 6000 })
+      } else {
+        toast.error('Não foi possível entrar: ' + error.message, { duration: 6000 })
+      }
       setLoading(false)
       return
     }
