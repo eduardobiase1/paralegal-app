@@ -32,32 +32,52 @@ const TIPO_COLORS: Record<string, string> = {
 
 const MODELOS_PROCESSOS: Record<string, { etapa: string; status: string }[]> = {
   abertura: [
-    { etapa: 'Reunião inicial — levantar atividade, endereço, sócios e capital social', status: 'Pendente' },
-    { etapa: 'Definir nome empresarial com o cliente', status: 'Pendente' },
-    { etapa: 'Definir atividade (CNAE) e regime tributário recomendado', status: 'Pendente' },
-    { etapa: 'Definir capital social e percentual de participação dos sócios', status: 'Pendente' },
-    { etapa: 'Consulta de Viabilidade de Nome — JUCESP', status: 'Pendente' },
-    { etapa: 'Consulta de Viabilidade — Uso do Solo (Prefeitura)', status: 'Pendente' },
-    { etapa: 'Verificar necessidade de registro de marca — INPI', status: 'Pendente' },
-    { etapa: 'Receber e conferir todos os documentos solicitados ao cliente', status: 'Pendente' },
-    { etapa: 'Elaborar minuta do Contrato Social', status: 'Pendente' },
-    { etapa: 'Aprovar minuta com o cliente e coletar assinaturas', status: 'Pendente' },
-    { etapa: 'Protocolar DBE — Receita Federal (Ato Constitutivo)', status: 'Pendente' },
-    { etapa: 'Protocolar VRE — JUCESP', status: 'Pendente' },
-    { etapa: 'Pagar taxa de registro — JUCESP', status: 'Pendente' },
-    { etapa: 'Acompanhar aprovação na JUCESP', status: 'Pendente' },
-    { etapa: 'Emitir CNPJ', status: 'Pendente' },
-    { etapa: 'Solicitar Inscrição Estadual (se contribuinte ICMS)', status: 'Pendente' },
-    { etapa: 'Solicitar Inscrição Municipal / habilitação para NFS-e', status: 'Pendente' },
-    { etapa: 'Solicitar Alvará de Funcionamento — Prefeitura', status: 'Pendente' },
-    { etapa: 'Solicitar Certificado de Licenciamento Integrado (CLI)', status: 'Pendente' },
-    { etapa: 'Solicitar Licença Sanitária VISA (se aplicável)', status: 'Pendente' },
-    { etapa: 'Fazer opção pelo Simples Nacional (se aplicável)', status: 'Pendente' },
-    { etapa: 'Cadastrar no eSocial / FGTS', status: 'Pendente' },
-    { etapa: 'Orientar cliente sobre Certificado Digital A1 PJ', status: 'Pendente' },
-    { etapa: 'Emitir Procuração Eletrônica — e-CAC', status: 'Pendente' },
-    { etapa: 'Assinar contrato de prestação de serviços contábeis', status: 'Pendente' },
-    { etapa: 'Entregar todos os documentos finais ao cliente', status: 'Pendente' },
+    { etapa: 'Solicitar a O.S.', status: 'Pendente' },
+    { etapa: 'Fatura (Renata e Fernanda: após as assinaturas, salvar a fatura na pasta "Financeiro Elos" no scanner do cliente. Criar a pasta se não existir.)', status: 'Pendente' },
+    { etapa: 'Análise de Atividade e Tributária (Renata e Fiscal)', status: 'Pendente' },
+    { etapa: 'Solicitar Documentos do Imóvel', status: 'Pendente' },
+    { etapa: 'Busca de Nome na JUCESP e INPI', status: 'Pendente' },
+    { etapa: 'Consultar o CEP nos Correios', status: 'Pendente' },
+    { etapa: 'Verificar Numeração Oficial (Se necessário)', status: 'Pendente' },
+    { etapa: 'Solicitar a Viabilidade (Redesim)', status: 'Pendente' },
+    { etapa: 'Minuta do Contrato Social', status: 'Pendente' },
+    { etapa: 'FCPJ (Receita Federal)', status: 'Pendente' },
+    { etapa: 'VRE Digital (Jucesp)', status: 'Pendente' },
+    { etapa: 'Salvar Processo em PDF (Formulários e Taxas)', status: 'Pendente' },
+    { etapa: 'Solicitar a Codificação', status: 'Pendente' },
+    { etapa: 'Definir o Endereço para Correspondência', status: 'Pendente' },
+    { etapa: 'Comunicado (Abertura concluída na Jucesp, Receita Federal e Estado)', status: 'Pendente' },
+    { etapa: 'FCPJ - Inclusão de contador', status: 'Pendente' },
+    { etapa: 'Solicitar o CPD e Cadastrar a Empresa na Prosoft', status: 'Pendente' },
+    { etapa: 'Criar a Pasta no Scanner', status: 'Pendente' },
+    { etapa: 'Criar a Pasta do Arquivo (Se Necessário)', status: 'Pendente' },
+    { etapa: 'Enviar os Documentos Registrados para o Cliente por E-mail', status: 'Pendente' },
+    { etapa: 'Informar ao Cliente Sobre a Compra do Certificado Digital PJ A-1 (Atividade de comércio)', status: 'Pendente' },
+    { etapa: 'Abertura na Prefeitura (Alvará de Funcionamento)', status: 'Pendente' },
+    { etapa: 'Emitir o Certificado de Licenciamento Integrado - CLI (Se Necessário)', status: 'Pendente' },
+    { etapa: 'Licença Sanitária (Salvar formulários e Taxas na Pasta do Cliente)', status: 'Pendente' },
+    { etapa: 'Comunicado (Abertura Concluída na Prefeitura)', status: 'Pendente' },
+    { etapa: 'Incluir a Inscrição Municipal na Prosoft', status: 'Pendente' },
+    { etapa: 'Informar a opção pelo Simples Nacional na Prefeitura (Se Necessário)', status: 'Pendente' },
+    { etapa: 'Senha da Prefeitura (Incluir na Relação de Senhas)', status: 'Pendente' },
+    { etapa: 'Enviar a Senha da Prefeitura para a Aliny (Fiscal) e Cliente', status: 'Pendente' },
+    { etapa: 'Emitir a Taxa de Licença de Funcionamento (Encaminhar para o Cliente Efetuar o Pagamento)', status: 'Pendente' },
+    { etapa: 'Abertura em Barueri - Avisar o cliente de que haverá fiscalização no local e que a taxa de licença será emitida somente após a fiscalização. Salvar e-mail na pasta do cliente.', status: 'Pendente' },
+    { etapa: 'Solicitar ao DP o envio da SEFIP sem Movimento', status: 'Pendente' },
+    { etapa: 'Consultar o CRF/FGTS', status: 'Pendente' },
+    { etapa: 'Definir o Valor da Mensalidade', status: 'Pendente' },
+    { etapa: 'Contrato de Prestação de Serviços e Termo LGPD', status: 'Pendente' },
+    { etapa: 'Procuração Padrão ELOS', status: 'Pendente' },
+    { etapa: 'Cadastrar a Procuração Eletrônica E-CAC', status: 'Pendente' },
+    { etapa: 'Registrar a Empresa no Conselho Regional (Se Necessário)', status: 'Pendente' },
+    { etapa: 'Consultar Dados do Responsável Técnico no Conselho Regional (Se Necessário)', status: 'Pendente' },
+    { etapa: 'Declaração de Enquadramento do Sindicato (Enviar ao Cliente)', status: 'Pendente' },
+    { etapa: 'Incluir a Empresa em Todas Relações', status: 'Pendente' },
+    { etapa: 'Se a empresa for PJ ou do Grupo Libercon incluir na Relação da "Libercon"', status: 'Pendente' },
+    { etapa: 'Enviar ao Cliente o Informativo Inicial', status: 'Pendente' },
+    { etapa: 'Cadastrar a Empresa na VERI (Controle de Certidões)', status: 'Pendente' },
+    { etapa: 'Cadastrar a Empresa na Multiplataforma (WhatsApp)', status: 'Pendente' },
+    { etapa: 'Enviar e-mail de apresentação do responsável pelo monitoramento da satisfação do cliente.', status: 'Pendente' },
   ],
   alteracao_contratual: [
     { etapa: 'Reunião com o cliente — identificar o tipo de alteração pretendida', status: 'Pendente' },
@@ -796,10 +816,8 @@ function SocietarioPageInner() {
                   onDrop={() => { if (dragIndex.current !== null && dragOverIndex.current !== null) reorderChecklist(p.id, checklist, dragIndex.current, dragOverIndex.current); dragIndex.current = null; dragOverIndex.current = null }}
                   onDragEnd={() => { dragIndex.current = null; dragOverIndex.current = null }}
                   className={`group flex items-center gap-3 py-2.5 px-2 rounded-xl transition-colors hover:bg-slate-50 ${!isViewer ? 'cursor-grab active:cursor-grabbing' : ''} ${i < checklist.length - 1 ? 'border-b border-slate-100' : ''}`}>
-                  {!isViewer
-                    ? <span className="text-slate-300 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity select-none cursor-grab" title="Arrastar">⠿</span>
-                    : <span className="text-xs font-bold text-slate-300 w-5 text-right flex-shrink-0 select-none">{i + 1}</span>
-                  }
+                  {!isViewer && <span className="text-slate-300 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity select-none cursor-grab" title="Arrastar">⠿</span>}
+                  <span className="text-xs font-bold text-slate-400 w-6 text-right flex-shrink-0 select-none">{i + 1}.</span>
                   <button
                     onClick={() => !isViewer && updateEtapa(p.id, checklist, i)}
                     disabled={isViewer}
