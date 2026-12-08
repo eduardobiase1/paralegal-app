@@ -287,6 +287,9 @@ function SocietarioPageInner() {
 
   // ── Título / O.S. ────────────────────────────────────────────────────────
   const [editingTituloId, setEditingTituloId] = useState<string | null>(null)
+  // Edição da empresa / cliente do processo
+  const [editEmpresaId, setEditEmpresaId] = useState<string | null>(null)
+  const [empresaEdit, setEmpresaEdit] = useState({ empresa_id: '', cliente_nome: '' })
   const [tituloText, setTituloText] = useState('')
 
   // ── Drag & drop etapas ───────────────────────────────────────────────────
@@ -463,6 +466,20 @@ function SocietarioPageInner() {
     { const { error } = await supabase.from('processos_societarios').update({ docs_solicitados: updated }).eq('id', procId); if (error) { toast.error('Não foi possível salvar: ' + error.message); return } }
     setProcessos(prev => prev.map(p => p.id === procId ? { ...p, docs_solicitados: updated } : p))
     setNewDocText(''); setAddingDoc(false)
+  }
+
+  async function saveEmpresa(procId: string) {
+    const empresa_id = empresaEdit.empresa_id || null
+    const cliente_nome = empresa_id ? null : empresaEdit.cliente_nome.trim()
+    if (!empresa_id && !cliente_nome) { toast.error('Escolha uma empresa ou informe o nome do cliente.'); return }
+    const { error } = await supabase.from('processos_societarios').update({ empresa_id, cliente_nome }).eq('id', procId)
+    if (error) { toast.error('Não foi possível salvar: ' + error.message); return }
+    const emp = empresa_id ? empresas.find((e: any) => e.id === empresa_id) : null
+    setProcessos(prev => prev.map(p => p.id === procId
+      ? { ...p, empresa_id, cliente_nome, empresas: emp ? { ...(p.empresas || {}), razao_social: emp.razao_social } : null }
+      : p))
+    setEditEmpresaId(null)
+    toast.success('Empresa do processo atualizada.')
   }
 
   async function saveTitulo(procId: string) {
@@ -645,7 +662,35 @@ function SocietarioPageInner() {
                   {p.status === 'Finalizado' ? 'Finalizado' : p.status === 'Arquivado' ? 'Arquivado' : 'Em Andamento'}
                 </span>
               </div>
-              <h2 className="text-xl font-bold text-slate-900">{nomeExibido}</h2>
+              {editEmpresaId === p.id ? (
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <select autoFocus value={empresaEdit.empresa_id} aria-label="Empresa do processo"
+                    onChange={e => setEmpresaEdit({ empresa_id: e.target.value, cliente_nome: e.target.value ? '' : empresaEdit.cliente_nome })}
+                    className="h-10 max-w-full min-w-[16rem] border-2 border-yellow-400 rounded-lg px-2 text-sm font-semibold bg-yellow-50 outline-none">
+                    <option value="">— Sem empresa cadastrada (digitar nome) —</option>
+                    {empresas.map((e: any) => <option key={e.id} value={e.id}>{e.razao_social}</option>)}
+                  </select>
+                  {!empresaEdit.empresa_id && (
+                    <input value={empresaEdit.cliente_nome} onChange={e => setEmpresaEdit({ ...empresaEdit, cliente_nome: e.target.value })}
+                      onKeyDown={e => { if (e.key === 'Enter') saveEmpresa(p.id); if (e.key === 'Escape') setEditEmpresaId(null) }}
+                      placeholder="Nome do cliente" aria-label="Nome do cliente"
+                      className="h-10 w-72 border-2 border-yellow-400 rounded-lg px-3 text-sm font-semibold bg-yellow-50 outline-none" />
+                  )}
+                  <button onClick={() => saveEmpresa(p.id)} className="h-10 bg-black text-yellow-400 text-xs font-bold px-4 rounded-lg">Salvar</button>
+                  <button onClick={() => setEditEmpresaId(null)} className="h-10 text-slate-500 text-xs font-semibold px-2">Cancelar</button>
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-xl font-bold text-slate-900">{nomeExibido}</h2>
+                  {!isViewer && (
+                    <button onClick={() => { setEmpresaEdit({ empresa_id: p.empresa_id || '', cliente_nome: p.cliente_nome || '' }); setEditEmpresaId(p.id) }}
+                      title="Trocar a empresa ou corrigir o nome do cliente"
+                      className="text-xs font-semibold text-slate-500 hover:text-slate-900 border border-slate-200 hover:border-slate-400 rounded-lg px-2.5 py-1">
+                      ✎ Editar
+                    </button>
+                  )}
+                </div>
+              )}
 
               {/* O.S. / Título editável */}
               <div className="mt-2">
